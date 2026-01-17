@@ -110,7 +110,6 @@ URI::URI(const std::string & uri_)
     String endpoint_authority_from_uri;
 
     bool is_using_aws_private_link_interface = re2::RE2::FullMatch(uri.getAuthority(), aws_private_link_style_pattern);
-
     if (!is_using_aws_private_link_interface
         && re2::RE2::FullMatch(uri.getAuthority(), virtual_hosted_style_pattern, &bucket, &name, &endpoint_authority_from_uri))
     {
@@ -160,9 +159,7 @@ URI::URI(const std::string & uri_)
 void URI::addRegionToURI(const std::string &region)
 {
     if (auto pos = endpoint.find(".amazonaws.com"); pos != std::string::npos)
-    {
         endpoint = endpoint.substr(0, pos) + "." + region + endpoint.substr(pos);
-    }
 }
 
 void URI::validateBucket(const String & bucket, const Poco::URI & uri)

@@ -182,6 +182,8 @@
     M(NumOfPhysicalCPUCores, "Number of physical CPU cores (vCPU)") \
     M(ByteVectorReallocates, "Number of times ByteVector reallocating memory because insufficient reserve") \
     M(LocalFileSystemShortWrite, "Short write to local file system") \
+    \
+    M(S3CachedCredentialsProviders, "Total number of cached credentials providers") \
 
 namespace CurrentMetrics
 {

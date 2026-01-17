@@ -12,7 +12,7 @@ namespace DB::S3
 Aws::Http::HeaderValueCollection CopyObjectRequest::GetRequestSpecificHeaders() const
 {
     auto headers = Model::CopyObjectRequest::GetRequestSpecificHeaders();
-    if (provider_type != ProviderType::GCS)
+    if (api_mode != ApiMode::GCS)
         return headers;
 
     /// GCS supports same headers as S3 but with a prefix x-goog instead of x-amz
@@ -52,6 +52,20 @@ Aws::Http::HeaderValueCollection CopyObjectRequest::GetRequestSpecificHeaders() 
     return headers;
 }
 
+void CompleteMultipartUploadRequest::SetAdditionalCustomHeaderValue(const Aws::String& headerName, const Aws::String& headerValue)
+{
+    // S3's CompleteMultipartUpload doesn't support metadata headers so we skip adding them
+    if (!headerName.starts_with("x-amz-meta-") && (headerName != "x-amz-server-side-encryption"))
+        Model::CompleteMultipartUploadRequest::SetAdditionalCustomHeaderValue(headerName, headerValue);
+}
+
+void UploadPartRequest::SetAdditionalCustomHeaderValue(const Aws::String& headerName, const Aws::String& headerValue)
+{
+    // S3's UploadPart doesn't support metadata headers so we skip adding them
+    if (!headerName.starts_with("x-amz-meta-") && (headerName != "x-amz-server-side-encryption"))
+        Model::UploadPartRequest::SetAdditionalCustomHeaderValue(headerName, headerValue);
+}
+
 Aws::String ComposeObjectRequest::SerializePayload() const
 {
     if (component_names.empty())
@@ -69,6 +83,7 @@ Aws::String ComposeObjectRequest::SerializePayload() const
 
     return payload_doc.ConvertToString();
 }
+
 
 void ComposeObjectRequest::AddQueryStringParameters(Aws::Http::URI & /*uri*/) const
 {
